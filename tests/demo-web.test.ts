@@ -1,0 +1,10 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { crear, leer, guardar, propuesta, panorama, decidir, aprobarPresupuesto, ejecutarGestor } from '../web-demo/src/demo.js';
+const store = () => { const m = new Map<string,string>(); return {getItem:(k:string)=>m.get(k) ?? null,setItem:(k:string,v:string)=>m.set(k,v)}; };
+describe('demo web', () => {
+ it('mantiene copias literales', () => { for(const [a,b] of [['deska/margen/nucleo.js','web-demo/src/vendor/nucleo.js'],['deska/margen/directorio.js','web-demo/src/vendor/directorio.js'],['app/panel.css','web-demo/src/panel.css']]) expect(readFileSync(a).equals(readFileSync(b))).toBe(true); });
+ it('aísla visitantes y recupera datos corruptos', () => {const a=store(),b=store();const x=crear({monto:9000,meta:'viaje'}); guardar(a,x);expect(leer(a).perfil.monto).toBe(9000);expect(leer(b).perfil.monto).toBe(6500);a.setItem('margen-demo:v1','{');expect(leer(a).perfil.monto).toBe(6500);expect(()=>crear({monto:999,meta:'viaje'})).toThrow();expect(propuesta(x.perfil).texto).toContain('viaje');expect(propuesta(x.perfil).monto).toBe(900);});
+ it('permite aprobar presupuesto, decisiones, gestor y deshacer', () => {let e=crear({monto:7000,meta:'deudas'}).estado;e=aprobarPresupuesto(e).estado;expect(panorama(e).presupuesto.estado).toBe('aprobado');const [a,b]=e.acciones;e=decidir(e,a.id,'aprobar').estado;e=ejecutarGestor(e,a.id).estado;expect(e.acciones[0].estado).toBe('listo_para_confirmar');expect(e.acciones[0].enlace_guia).toBeTruthy();e=decidir(e,a.id,'deshacer').estado;e=decidir(e,b.id,'rechazar').estado;expect(e.acciones[0].estado).toBe('deshecha');expect(e.acciones[1].estado).toBe('rechazada');expect(crear({monto:6500,meta:'emergencia'}).estado.acciones[0].estado).toBe('pendiente');});
+ it('evita conexiones y HTML dinámico en el código propio',()=>{for(const path of ['web-demo/index.html','web-demo/src/main.js','web-demo/src/demo.js','web-demo/src/cuenta.js','web-demo/src/cuenta-ui.js','web-demo/src/plan.js']) expect(readFileSync(path,'utf8')).not.toMatch(/\b(fetch|XMLHttpRequest|WebSocket|EventSource|innerHTML|eval|supabase)\b/);});
+});

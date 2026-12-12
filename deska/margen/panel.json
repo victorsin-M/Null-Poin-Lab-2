@@ -1,0 +1,875 @@
+{
+  "schema": 1,
+  "id": "margen",
+  "name": "Margen",
+  "version": "0.1.0",
+  "description": "Un panorama privado de servicios, hábitos y presupuesto.",
+  "author": "Equipo Margen",
+  "icon": "icon.svg",
+  "color": "#163e32",
+  "category": "productivity",
+  "permissions": [
+    "agent",
+    "clipboard-write"
+  ],
+  "sdk": 8,
+  "contributes": {
+    "panel": {
+      "entry": "index.html",
+      "scope": "global",
+      "size": {
+        "width": 720,
+        "height": 640
+      }
+    }
+  },
+  "agent": {
+    "summary": "Organiza servicios, hábitos, presupuestos y propuestas para revisión personal.",
+    "actions": [
+      {
+        "name": "obtener_panorama",
+        "description": "Consulta el estado del presupuesto, servicios y propuestas.",
+        "kind": "read",
+        "input": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "datos": {
+              "type": "string",
+              "maxLength": 9,
+              "enum": [
+                "ejemplo",
+                "reales",
+                "sin_datos"
+              ]
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "suscripciones": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "nombre_norm": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "plan": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "monto": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "moneda": {
+                    "type": "string",
+                    "maxLength": 3,
+                    "enum": [
+                      "MXN",
+                      "USD",
+                      "EUR"
+                    ]
+                  },
+                  "frecuencia": {
+                    "type": "string",
+                    "maxLength": 11,
+                    "enum": [
+                      "semanal",
+                      "mensual",
+                      "anual",
+                      "desconocida"
+                    ]
+                  },
+                  "origen_frecuencia": {
+                    "type": "string",
+                    "maxLength": 9,
+                    "enum": [
+                      "declarada",
+                      "observada"
+                    ]
+                  },
+                  "proximo_cobro": {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "confianza": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "id": {
+                    "type": "string",
+                    "maxLength": 36
+                  },
+                  "estado": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "enum": [
+                      "activa",
+                      "en_riesgo",
+                      "vencida",
+                      "por_confirmar",
+                      "cancelada"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "nombre_norm",
+                  "estado"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 30
+            },
+            "eventos_pago": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "nombre_norm": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "maxLength": 24,
+                    "enum": [
+                      "cargo",
+                      "fallo",
+                      "confirmacion_pedido",
+                      "pedido_prepago",
+                      "vencimiento_proximo",
+                      "plan_terminado"
+                    ]
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "monto": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "moneda": {
+                    "type": "string",
+                    "maxLength": 3,
+                    "enum": [
+                      "MXN",
+                      "USD",
+                      "EUR"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "maxLength": 36
+                  },
+                  "suscripcion_id": {
+                    "type": "string",
+                    "maxLength": 36
+                  }
+                },
+                "required": [
+                  "id",
+                  "suscripcion_id",
+                  "nombre_norm",
+                  "tipo"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 60
+            },
+            "habitos": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "comercio_norm": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "categoria": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "n_eventos": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "total_ventana": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "ventana_dias": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 420
+                  },
+                  "promedio_semanal": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 7000000000
+                  },
+                  "id": {
+                    "type": "string",
+                    "maxLength": 36
+                  }
+                },
+                "required": [
+                  "id",
+                  "comercio_norm",
+                  "n_eventos",
+                  "total_ventana",
+                  "ventana_dias",
+                  "promedio_semanal"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            },
+            "descartes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "comercio_norm": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "motivo_codigo": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "enum": [
+                      "marketing",
+                      "unico",
+                      "codigo_acceso",
+                      "aviso_cuenta",
+                      "personal",
+                      "no_recurrente"
+                    ]
+                  },
+                  "n_correos": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  }
+                },
+                "required": [
+                  "comercio_norm",
+                  "motivo_codigo",
+                  "n_correos"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            },
+            "presupuestos": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "periodo": {
+                    "type": "string",
+                    "maxLength": 7,
+                    "enum": [
+                      "semanal",
+                      "mensual"
+                    ]
+                  },
+                  "monto_total": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "estado": {
+                    "type": "string",
+                    "maxLength": 9,
+                    "enum": [
+                      "propuesto",
+                      "aprobado"
+                    ]
+                  }
+                },
+                "required": [
+                  "periodo",
+                  "monto_total",
+                  "estado"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 2
+            },
+            "acciones": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 36
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "enum": [
+                      "mantener",
+                      "bajar_plan",
+                      "cancelar",
+                      "poner_tope",
+                      "revisar_pago",
+                      "renovar_plan"
+                    ]
+                  },
+                  "objetivo_id": {
+                    "type": "string",
+                    "maxLength": 36
+                  },
+                  "motivo_corto": {
+                    "type": "string",
+                    "maxLength": 140
+                  },
+                  "ahorro_anual_estimado": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "estado": {
+                    "type": "string",
+                    "maxLength": 24,
+                    "enum": [
+                      "pendiente",
+                      "aprobada",
+                      "rechazada",
+                      "deshecha",
+                      "ejecutada",
+                      "listo_para_confirmar",
+                      "fallida"
+                    ]
+                  },
+                  "enlace_guia": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "id",
+                  "tipo",
+                  "objetivo_id",
+                  "motivo_corto",
+                  "ahorro_anual_estimado",
+                  "estado"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 40
+            },
+            "registro": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "agente": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "enum": [
+                      "detective",
+                      "estratega",
+                      "gestor"
+                    ]
+                  },
+                  "mensaje_corto": {
+                    "type": "string",
+                    "maxLength": 160
+                  }
+                },
+                "required": [
+                  "agente",
+                  "mensaje_corto"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            },
+            "cobertura": {
+              "type": "object",
+              "properties": {
+                "unidad": {
+                  "type": "string",
+                  "maxLength": 8,
+                  "enum": [
+                    "hilos",
+                    "mensajes"
+                  ]
+                },
+                "revisados": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "ventana_dias": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 420
+                },
+                "descartados": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "sin_clasificar": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "unidad",
+                "revisados",
+                "ventana_dias",
+                "descartados",
+                "sin_clasificar"
+              ],
+              "additionalProperties": false
+            },
+            "presupuesto": {
+              "type": "object",
+              "properties": {
+                "periodo": {
+                  "type": "string",
+                  "maxLength": 7,
+                  "enum": [
+                    "semanal",
+                    "mensual"
+                  ]
+                },
+                "monto_total": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "estado": {
+                  "type": "string",
+                  "maxLength": 9,
+                  "enum": [
+                    "propuesto",
+                    "aprobado"
+                  ]
+                },
+                "comprometido": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2000000000000
+                },
+                "disponible": {
+                  "type": "number",
+                  "minimum": -2000000000000,
+                  "maximum": 1000000000
+                },
+                "estimado": {
+                  "type": "boolean"
+                },
+                "excluidas": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 30
+                }
+              },
+              "required": [
+                "periodo",
+                "monto_total",
+                "estado",
+                "comprometido",
+                "disponible",
+                "estimado",
+                "excluidas"
+              ],
+              "additionalProperties": false
+            },
+            "error": {
+              "type": "string",
+              "maxLength": 6,
+              "enum": [
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "datos",
+            "revision",
+            "suscripciones",
+            "eventos_pago",
+            "habitos",
+            "descartes",
+            "presupuestos",
+            "acciones",
+            "registro"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "registrar_hallazgos",
+        "description": "Registra suscripciones, pagos, hábitos y cobertura.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {
+            "suscripciones": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "nombre_norm": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "plan": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "monto": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "moneda": {
+                    "type": "string",
+                    "maxLength": 3,
+                    "enum": [
+                      "MXN",
+                      "USD",
+                      "EUR"
+                    ]
+                  },
+                  "frecuencia": {
+                    "type": "string",
+                    "maxLength": 11,
+                    "enum": [
+                      "semanal",
+                      "mensual",
+                      "anual",
+                      "desconocida"
+                    ]
+                  },
+                  "origen_frecuencia": {
+                    "type": "string",
+                    "maxLength": 9,
+                    "enum": [
+                      "declarada",
+                      "observada"
+                    ]
+                  },
+                  "proximo_cobro": {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "confianza": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "nombre_norm"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 30
+            },
+            "eventos_pago": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "nombre_norm": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "maxLength": 24,
+                    "enum": [
+                      "cargo",
+                      "fallo",
+                      "confirmacion_pedido",
+                      "pedido_prepago",
+                      "vencimiento_proximo",
+                      "plan_terminado"
+                    ]
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "monto": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "moneda": {
+                    "type": "string",
+                    "maxLength": 3,
+                    "enum": [
+                      "MXN",
+                      "USD",
+                      "EUR"
+                    ]
+                  }
+                },
+                "required": [
+                  "nombre_norm",
+                  "tipo"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 60
+            },
+            "habitos": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "comercio_norm": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "categoria": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "n_eventos": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "total_ventana": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  },
+                  "ventana_dias": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 420
+                  },
+                  "promedio_semanal": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  }
+                },
+                "required": [
+                  "comercio_norm",
+                  "n_eventos",
+                  "total_ventana",
+                  "ventana_dias"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            },
+            "descartes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "comercio_norm": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "motivo_codigo": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "enum": [
+                      "marketing",
+                      "unico",
+                      "codigo_acceso",
+                      "aviso_cuenta",
+                      "personal",
+                      "no_recurrente"
+                    ]
+                  },
+                  "n_correos": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  }
+                },
+                "required": [
+                  "comercio_norm",
+                  "motivo_codigo",
+                  "n_correos"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            },
+            "cobertura": {
+              "type": "object",
+              "properties": {
+                "unidad": {
+                  "type": "string",
+                  "maxLength": 8,
+                  "enum": [
+                    "hilos",
+                    "mensajes"
+                  ]
+                },
+                "revisados": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "ventana_dias": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 420
+                },
+                "descartados": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "sin_clasificar": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "unidad",
+                "revisados",
+                "ventana_dias",
+                "descartados",
+                "sin_clasificar"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "suscripciones",
+            "eventos_pago",
+            "habitos",
+            "descartes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "fijar_presupuesto",
+        "description": "Propone un presupuesto para un periodo.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {
+            "periodo": {
+              "type": "string",
+              "maxLength": 7,
+              "enum": [
+                "semanal",
+                "mensual"
+              ]
+            },
+            "monto_total": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "periodo",
+            "monto_total"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "proponer_accion",
+        "description": "Propone una acción sobre un servicio o hábito.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {
+            "tipo": {
+              "type": "string",
+              "maxLength": 20,
+              "enum": [
+                "mantener",
+                "bajar_plan",
+                "cancelar",
+                "poner_tope",
+                "revisar_pago",
+                "renovar_plan"
+              ]
+            },
+            "objetivo_id": {
+              "type": "string",
+              "maxLength": 36
+            },
+            "motivo_corto": {
+              "type": "string",
+              "maxLength": 140
+            },
+            "ahorro_anual_estimado": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "tipo",
+            "objetivo_id",
+            "motivo_corto",
+            "ahorro_anual_estimado"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "reportar_resultado",
+        "description": "Gestor: registra el resultado de una acci\u00f3n aprobada. Con listo_para_confirmar el panel a\u00f1ade la gu\u00eda de su directorio; sin gu\u00eda responde not_found. No aprueba ni cambia servicios.",
+        "kind": "write",
+        "input": {
+          "type": "object",
+          "properties": {
+            "accion_id": {
+              "type": "string",
+              "maxLength": 36
+            },
+            "estado": {
+              "type": "string",
+              "maxLength": 24,
+              "enum": [
+                "ejecutada",
+                "listo_para_confirmar",
+                "fallida"
+              ]
+            },
+            "enlace_guia": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "accion_id",
+            "estado"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}
